@@ -88,8 +88,16 @@
   button.addEventListener("click", async () => {
     modal.hidden = false;
     if (!api || !eventId) {
-      subtitle.textContent = "Rekod pemenang untuk acara";
-      showMessage("Papan kedudukan akan aktif apabila game dibuka melalui pautan acara yang dijana oleh endpoint GCP.");
+      subtitle.textContent = "Semua pemain game ini";
+      showMessage("Memuatkan rekod pemenang…");
+      try {
+        const data = await window.fetchSupabaseLeaderboard9();
+        allResults = data.map((result) => ({ ...result, ageGroup: result.age_group }));
+        if (!allResults.length) return showMessage("Belum ada keputusan. Jadilah pemain pertama!");
+        renderSelectedAge();
+      } catch (_error) {
+        showMessage("Papan kedudukan tidak dapat dimuatkan sekarang. Sila cuba lagi sebentar.");
+      }
       return;
     }
     subtitle.textContent = `Acara: ${eventId}`;
