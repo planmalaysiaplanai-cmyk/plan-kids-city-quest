@@ -40,7 +40,6 @@
   const subtitle = modal.querySelector("#leaderboard-subtitle");
   const tabs = [...modal.querySelectorAll(".leaderboard-tab")];
   let allResults = [];
-  let activeSession = null;
   let selectedAge = "Ages 6–7";
   const close = () => { modal.hidden = true; button.focus(); };
   modal.querySelector(".leaderboard-close").addEventListener("click", close);
@@ -89,13 +88,10 @@
   button.addEventListener("click", async () => {
     modal.hidden = false;
     if (!api || !eventId) {
-      subtitle.textContent = "Sesi pertandingan aktif";
+      subtitle.textContent = "Semua pemain game ini";
       showMessage("Memuatkan rekod pemenang…");
       try {
-        activeSession = window.fetchActiveSession9 ? await window.fetchActiveSession9() : null;
-        if (!activeSession) { allResults = []; return showMessage("Tiada sesi pertandingan sedang berlangsung."); }
-        subtitle.textContent = activeSession.name;
-        const data = await window.fetchSupabaseLeaderboard9(activeSession.id);
+        const data = await window.fetchSupabaseLeaderboard9();
         allResults = data.map((result) => ({ ...result, ageGroup: result.age_group }));
         if (!allResults.length) return showMessage("Belum ada keputusan. Jadilah pemain pertama!");
         renderSelectedAge();
